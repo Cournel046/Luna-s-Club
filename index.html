@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Luna's Club 🌙 — Happy 10 Months!</title>
+  <meta name="theme-color" content="#080c24">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="Welcome to Luna's Club! Celebrating 10 months of the cutest little moon.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Fixed seamless night sky + 60fps Canvas Living Sky & FX -->
+  <div id="backdrop" aria-hidden="true"></div>
+  <canvas id="sky-canvas" aria-hidden="true"></canvas>
+  <div class="moon" aria-hidden="true"></div>
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Floating Global Cute BGM Toggle (top-left) -->
+  <button id="globalBgmBtn" class="bgm-pill" type="button" data-bgm-toggle aria-pressed="false" aria-label="Toggle cute background music">
+    <span class="bgm-ic">🔇</span>
+    <span class="bgm-label">BGM Off</span>
+  </button>
+
+  <!-- Shared SVG Gradients (outside route views so all Luna instances render cleanly) -->
+  <svg id="shared-defs" width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
+    <defs>
+      <radialGradient id="fur" cx="40%" cy="30%" r="80%">
+        <stop offset="0" stop-color="#ffffff"/>
+        <stop offset="1" stop-color="#e5e1f7"/>
+      </radialGradient>
+      <radialGradient id="furShade" cx="40%" cy="28%" r="82%">
+        <stop offset="0" stop-color="#f7f5ff"/>
+        <stop offset="1" stop-color="#d8d2ef"/>
+      </radialGradient>
+      <radialGradient id="amberIris" cx="38%" cy="32%" r="72%">
+        <stop offset="0" stop-color="#ffd56b"/>
+        <stop offset="65%" stop-color="#e8a42e"/>
+        <stop offset="100%" stop-color="#c97b14"/>
+      </radialGradient>
+      <linearGradient id="crownGold" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffe57f"/>
+        <stop offset="1" stop-color="#e5a928"/>
+      </linearGradient>
+      <linearGradient id="gPinkSilk" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffb8d9"/>
+        <stop offset="1" stop-color="#ff6da8"/>
+      </linearGradient>
+      <linearGradient id="gRainbow" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#ff7a9e"/>
+        <stop offset="25%" stop-color="#ffbe6b"/>
+        <stop offset="50%" stop-color="#fff07a"/>
+        <stop offset="75%" stop-color="#7be8a5"/>
+        <stop offset="100%" stop-color="#87bfff"/>
+      </linearGradient>
+      <linearGradient id="gFairy" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#b8f2ff"/>
+        <stop offset="55%" stop-color="#d4b8ff"/>
+        <stop offset="100%" stop-color="#ffb8de"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <main id="app">
+    <!-- ==================== VIEW 1: LUNA'S CLUB (HOME) ==================== -->
+    <section id="view-club" class="view active" data-route="club" aria-label="Welcome to Luna's Club">
+      <header class="hero-head anim-stagger">
+        <span class="pill-badge">✨ 10-Month Birthday Edition</span>
+        <h1>Welcome to Luna's Club 🌙</h1>
+        <p class="sub">Happy <b>10 months</b>, little moon!</p>
+      </header>
+
+      <div class="luna-stage anim-stagger">
+        <svg id="luna" class="luna-svg" viewBox="0 0 240 270" role="img" aria-label="Animated cartoon of Luna, a fluffy white cat with amber eyes. Tap her to pet her."></svg>
+      </div>
+
+      <p id="msg" class="speech anim-stagger" aria-live="polite">Hi! I'm Luna. Pet my head, scratch my chin, or boop my nose! 🐾</p>
+
+      <div class="row props-row anim-stagger" role="group" aria-label="Quick dress up Luna">
+        <button id="bParty" class="chip" aria-pressed="false">🎉 Party Hat</button>
+        <button id="bCrown" class="chip" aria-pressed="false">👑 Crown</button>
+        <button id="bShades" class="chip" aria-pressed="false">😎 Shades</button>
+        <button id="bBow" class="chip" aria-pressed="false">🎀 Bow Tie</button>
+      </div>
+
+      <div class="row cat-acts-row anim-stagger" role="group" aria-label="Play with Luna">
+        <button class="chip small act-pill" data-cat-act="groom" type="button">👅 Wash Paw</button>
+        <button class="chip small act-pill" data-cat-act="biscuits" type="button">🐾 Biscuits</button>
+        <button class="chip small act-pill" data-cat-act="stretch" type="button">🥱 Stretch</button>
+        <button class="chip small act-pill" data-cat-act="earscratch" type="button">🐱 Scratch</button>
+        <button class="chip small act-pill" data-cat-act="swat" type="button">😼 Swat</button>
+        <button class="chip small act-pill" data-cat-act="loaf" type="button">🍞 Loaf</button>
+      </div>
+
+      <p class="meta-stat anim-stagger" id="count">Pets for Luna: 0</p>
+    </section>
+
+    <!-- ==================== VIEW 2: GAMES ARCADE ==================== -->
+    <section id="view-games" class="view" data-route="games" aria-label="Luna's Games">
+      <div id="games-shell" class="games-shell anim-stagger">
+        <div class="games-topbar">
+          <div class="game-tabs" role="tablist" aria-label="Choose a game">
+            <button class="gtab active" data-game="dress" role="tab" aria-selected="true">👗 Dress Up</button>
+            <button class="gtab" data-game="catch" role="tab" aria-selected="false">🐟 Treat Catch</button>
+            <button class="gtab" data-game="knock" role="tab" aria-selected="false">😼 Knock Off</button>
+            <button class="gtab" data-game="laser" role="tab" aria-selected="false">🔴 Laser</button>
+          </div>
+          <div class="topbar-actions">
+            <button class="mini-icon-btn" type="button" data-bgm-toggle aria-pressed="false" aria-label="Toggle music">
+              <span class="bgm-ic">🔇</span>
+            </button>
+            <button id="btnFullscreen" class="fs-btn" type="button" aria-label="Toggle fullscreen">
+              <span class="fs-icon">⛶</span> <span class="fs-label">Full</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ===== GAME 1 (ULTIMATE): DRESS UP LUNA ===== -->
+        <div id="panel-dress" class="game-panel active">
+          <div class="dress-layout">
+            <div class="dress-stage-col">
+              <div id="dress-stage" class="dress-stage">
+                <div class="stage-sparkles" aria-hidden="true"></div>
+                <div id="dress-flash" class="camera-flash" aria-hidden="true"></div>
+                <div class="stage-top-badges">
+                  <span id="styleRating" class="rating-pill">10/10 Natural Fluff ✨</span>
+                  <span id="wardrobeCount" class="count-pill">0 worn • 62 items</span>
+                </div>
+
+                <div class="dress-luna-wrap">
+                  <svg id="dress-luna" class="luna-svg dress-luna-svg" viewBox="0 0 240 270" role="img" aria-label="Full body Luna on her dress-up runway. Tap her to see a cute act!"></svg>
+                </div>
+
+                <p id="dress-comment" class="dress-bubble" aria-live="polite">Pick an outfit &amp; watch me twirl! ✨🐾</p>
+              </div>
+
+              <div class="dress-actions">
+                <button id="btnSurprise" class="chip small act-btn" type="button">🎲 Surprise</button>
+                <button id="btnPose" class="chip small act-btn" type="button">✨ Cute Act</button>
+                <button id="btnSnap" class="primary-btn small-primary" type="button">📸 Snap</button>
+                <button id="btnClearOutfit" class="chip small act-btn" type="button">↺ Reset</button>
+              </div>
+            </div>
+
+            <div class="dress-drawer">
+              <div id="catTabs" class="cat-tabs" role="tablist" aria-label="Wardrobe categories"></div>
+              <div id="itemGrid" class="item-grid" role="list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== GAME 2: TREAT CATCH ===== -->
+        <div id="panel-catch" class="game-panel">
+          <p class="hint">Drag or use arrow keys to move Luna. Catch fish (+1) &amp; hearts (+3), dodge cucumbers! 🥒</p>
+          <div id="game" class="arena">
+            <div id="over" class="overlay">
+              <strong class="ov-title">Treat Catch 🐟</strong>
+              <span class="ov-sub">Luna plays in her current Dress-Up outfit!</span>
+              <button class="primary-btn" id="btnStartCatch">Play</button>
+            </div>
+          </div>
+          <div id="hud" class="hud">
+            <span id="sc">Score: 0</span>
+            <span id="lv">Lives: 9</span>
+            <span id="bs">Best: 0</span>
+          </div>
+        </div>
+
+        <!-- ===== GAME 3: KNOCK IT OFF! ===== -->
+        <div id="panel-knock" class="game-panel">
+          <p class="hint" id="km">Tap things to help Luna bat them off the table 😼</p>
+          <div id="tbl" class="arena tbl-arena">
+            <div class="shelf-cat" aria-hidden="true">👀</div>
+            <div id="items"></div>
+            <div id="edge"></div>
+          </div>
+          <div class="hud">
+            <span id="kc">Knocked off: 0 / 7</span>
+            <button id="kr" class="chip small">↺ Reset table</button>
+          </div>
+        </div>
+
+        <!-- ===== GAME 4: LASER CHASE ===== -->
+        <div id="panel-laser" class="game-panel">
+          <p class="hint">Tap the glowing red laser dot before it zips away! 20 seconds on the clock 🔴</p>
+          <div id="laser-arena" class="arena laser-arena">
+            <div id="laser-over" class="overlay">
+              <strong class="ov-title">Laser Chase 🔴</strong>
+              <span class="ov-sub">Catch as many dots as you can in 20s!</span>
+              <button class="primary-btn" id="btnStartLaser">Start Chase</button>
+            </div>
+            <button id="laser-dot" class="laser-dot" type="button" aria-label="Catch the laser dot"></button>
+            <div id="laser-pounce" class="laser-pounce" aria-hidden="true">🐾</div>
+          </div>
+          <div class="hud">
+            <span id="lsc">Caught: 0</span>
+            <span id="ltm">Time: 20s</span>
+            <span id="lbs">Best: 0</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: STAR MAP ==================== -->
+    <section id="view-stars" class="view" data-route="stars" aria-label="Luna's Star Map">
+      <header class="view-head anim-stagger">
+        <h2>Luna's Star Map ✨</h2>
+        <p class="hint">Tap all 10 stars to light up her 10-month constellation</p>
+      </header>
+
+      <div id="const" class="anim-stagger">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+      </div>
+
+      <p id="prog" class="meta-stat anim-stagger">Stars found: 0 / 10</p>
+
+      <article id="card" class="memory-card" aria-live="polite">
+        <div id="card-body"></div>
+        <div class="card-nav">
+          <button id="starPrev" class="chip small" type="button">← Prev</button>
+          <span id="starIndex" class="meta-stat">1 / 10</span>
+          <button id="starNext" class="chip small" type="button">Next →</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== VIEW 4: MANDATORY FULLSCREEN BIRTHDAY CAKE PARTY ==================== -->
+    <section id="view-cake" class="view cake-fullscreen-view" data-route="cake" aria-label="Luna's Birthday Party Cake">
+
+      <!-- Cute Theatrical Intro Curtain (Triggers Mandatory Fullscreen on Tap) -->
+      <div id="cake-intro" class="cake-intro" role="dialog" aria-modal="true" aria-label="Enter Luna's Birthday Party">
+        <div id="curtainL" class="curtain curtain-l" aria-hidden="true"></div>
+        <div id="curtainR" class="curtain curtain-r" aria-hidden="true"></div>
+
+        <div id="introContent" class="intro-content">
+          <span class="pill-badge intro-badge">🎂 10-Month Birthday Surprise</span>
+          <div class="intro-peek-stage">
+            <svg id="intro-luna" class="luna-svg intro-luna-svg" viewBox="0 0 240 270" aria-hidden="true"></svg>
+            <div id="introGift" class="intro-gift" aria-hidden="true">
+              <div class="gift-lid">
+                <span class="gift-bow-l"></span>
+                <span class="gift-bow-r"></span>
+              </div>
+              <div class="gift-box">
+                <span class="gift-tag">10</span>
+              </div>
+            </div>
+          </div>
+          <h2 class="intro-title">Shhh... It's Luna's Party! 🌙</h2>
+          <p class="intro-sub">Dim the lights, turn up the volume &amp; step inside</p>
+          <button id="btnEnterParty" class="primary-btn intro-cta" type="button">
+            ✨ Tap to Open the Party! 🎂
+          </button>
+        </div>
+      </div>
+
+      <!-- Full-Viewport Edge-to-Edge Birthday Party Stage -->
+      <div id="cake-stage" class="cake-full-stage flavor-strawberry" style="--glow:1">
+        <!-- Full-Width Party Bunting -->
+        <div class="bunting" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+
+        <!-- Sweeping Disco Starlight Spotlights (activate when candles blown out!) -->
+        <div class="spotlights" aria-hidden="true">
+          <div class="beam beam-1"></div>
+          <div class="beam beam-2"></div>
+        </div>
+
+        <!-- Warm Ambient Candlelight Aura -->
+        <div class="candle-aura" aria-hidden="true"></div>
+
+        <!-- 6 Glossy Poppable Balloons spanning Left & Right Full Viewport -->
+        <div id="party-balloons" class="party-balloons">
+          <button class="p-balloon pb1" data-color="#ff6fa8" type="button" aria-label="Pop pink balloon"></button>
+          <button class="p-balloon pb2" data-color="#ffe27a" type="button" aria-label="Pop gold balloon"></button>
+          <button class="p-balloon pb3" data-color="#b794ff" type="button" aria-label="Pop lavender balloon"></button>
+          <button class="p-balloon pb4" data-color="#76d8ff" type="button" aria-label="Pop sky balloon"></button>
+          <button class="p-balloon pb5" data-color="#ff9970" type="button" aria-label="Pop peach balloon"></button>
+          <button class="p-balloon pb6" data-color="#78e8a8" type="button" aria-label="Pop mint balloon"></button>
+        </div>
+
+        <!-- Top Party Header Bar -->
+        <div class="cake-hud-bar">
+          <div class="cake-hud-left">
+            <span id="cakeBadge" class="rating-pill">🕯️ 10 / 10 Candles Lit</span>
+          </div>
+          <div class="flavor-row" role="group" aria-label="Choose cake flavor">
+            <button class="flv-btn active" data-flavor="strawberry" type="button">🍓 Strawberry</button>
+            <button class="flv-btn" data-flavor="moonlit" type="button">🌙 Moonlit</button>
+            <button class="flv-btn" data-flavor="choco" type="button">🍫 Choco-Tuna</button>
+            <button class="flv-btn" data-flavor="funfetti" type="button">🌈 Funfetti</button>
+          </div>
+          <div class="cake-hud-right">
+            <button id="bConfetti" class="chip small" type="button">🎆 Fireworks</button>
+          </div>
+        </div>
+
+        <!-- Massive Centerpiece: Birthday Luna + Cinema 2-Tier Cake -->
+        <div class="cake-centerpiece">
+          <div class="cake-luna-wrap">
+            <svg id="cake-luna" class="luna-svg cake-luna-svg" viewBox="0 0 240 270" role="img" aria-label="Birthday Luna excited for her cake"></svg>
+            <span id="flyingSlice" class="flying-slice" aria-hidden="true">🍰</span>
+          </div>
+
+          <div id="cake" class="cake-wrap" data-eaten="0">
+            <div id="cn" aria-label="10 birthday candles — tap, swipe, or blow to extinguish"></div>
+            <div class="tier t1">
+              <div class="icing-drips"></div>
+              <div class="tier-gloss" aria-hidden="true"></div>
+              <div class="sprinkles" aria-hidden="true"></div>
+            </div>
+            <div class="tier t2">
+              <div class="icing-drips"></div>
+              <div class="tier-gloss" aria-hidden="true"></div>
+              <div class="sprinkles" aria-hidden="true"></div>
+              <span class="cake-medal" aria-hidden="true">10</span>
+            </div>
+            <div class="plate"></div>
+            <div class="cake-crumbs" aria-hidden="true">✨ 🍰 ✨</div>
+          </div>
+        </div>
+
+        <!-- Live Mic Breath Meter + Speech + Party Controls -->
+        <div class="cake-footer">
+          <div id="mic-meter-wrap" class="mic-meter-wrap" hidden>
+            <div id="mic-meter" class="mic-meter"></div>
+          </div>
+
+          <p id="cmsg" class="speech cake-speech" aria-live="polite"></p>
+
+          <div class="cake-controls">
+            <button id="bSing" class="chip" type="button">🎵 Sing Happy Birthday</button>
+            <button id="bBlow" class="primary-btn" type="button">🎤 Blow Candles</button>
+            <button id="bFeed" class="primary-btn feed-btn" type="button" hidden>🍰 Cut &amp; Feed Luna!</button>
+            <button id="bRelight" class="chip" type="button">🔥 Relight</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Snapshot Polaroid Preview Modal -->
+  <div id="snapModal" class="modal" hidden role="dialog" aria-modal="true" aria-label="Luna Portrait Snapshot">
+    <div class="modal-card">
+      <div class="modal-head">
+        <strong>Luna's Portrait 📸</strong>
+        <button id="btnCloseSnap" class="chip small" type="button" aria-label="Close portrait">✕</button>
+      </div>
+      <img id="snapPreview" alt="Luna birthday dress-up portrait">
+      <p class="hint">Save to your phone or share with friends!</p>
+      <div class="row">
+        <a id="btnDownloadSnap" class="primary-btn link-btn" download="luna-10-months-look.png">⬇ Download Portrait</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Persistent Floating Bottom Dock Navigation -->
+  <nav id="dock" class="dock" aria-label="Main navigation">
+    <a href="#club" class="nav-item active" data-route="club">
+      <span class="nav-ic">🐾</span>
+      <span class="nav-tx">Club</span>
+    </a>
+    <a href="#games" class="nav-item" data-route="games">
+      <span class="nav-ic">🎮</span>
+      <span class="nav-tx">Games</span>
+    </a>
+    <a href="#stars" class="nav-item" data-route="stars">
+      <span class="nav-ic">✨</span>
+      <span class="nav-tx">Stars</span>
+    </a>
+    <a href="#cake" class="nav-item" data-route="cake">
+      <span class="nav-ic">🎂</span>
+      <span class="nav-tx">Cake</span>
+    </a>
+  </nav>
+
+  <!-- 100% Zero-Dependency 60fps Spring + Analytical 2-Bone IK Engine -->
+  <script src="fx.js"></script>
+  <script src="bgm.js"></script>
+  <script src="wardrobe.js"></script>
+  <script src="luna-rig.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
