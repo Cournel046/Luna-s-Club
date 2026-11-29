@@ -24,7 +24,11 @@
     { e: '☀️',                t: 'Wish 7: may every sunbeam find the perfect nap spot' },
     { i: 'photos/owner.jpg',  t: 'Best Owner Award 🏆 Official snack dispenser, head scratcher and pillow. Luna says: 10/10, would nap on again!' },
     { e: '🐟',                t: 'Wish 9: may the treat bowl never be empty' },
-    { e: '🌙',                t: 'Happy 10 months, Luna! You are the best little moon. (Add your own note here!)' }
+    {
+      e: '🌙',
+      t: 'Happy 10 months, Luna! You are the best little moon. (Add your own note here!)',
+      sig: '— Karanvir Ghai'
+    }
   ];
 
   // When ready with real recordings, drop files in `audio/` and uncomment:
@@ -1078,7 +1082,8 @@
       (m.i
         ? '<img src="' + m.i + '" alt="' + m.t.replace(/"/g, '') + '" loading="lazy">'
         : '<div class="big">' + m.e + '</div>') +
-      '<p>' + m.t + '</p>';
+      '<p>' + m.t + '</p>' +
+      (m.sig ? '<p class="star-sig">' + m.sig + '</p>' : '');
     $('#starIndex').textContent = (activeStarIdx + 1) + ' / ' + STAR_MEMORIES.length;
     starButtons.forEach((b, j) => b.classList.toggle('current', j === activeStarIdx));
 

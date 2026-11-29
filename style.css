@@ -1316,3 +1316,29 @@ body.is-fs .hud, .games-shell:fullscreen .hud { max-width: 780px; }
   0%, 68%, 100% { transform: translateY(0); }
   80% { transform: translateY(-13px); }
 }
+
+/* Star 10 Personal Note Sign-Off */
+.star-sig {
+  margin-top: 0.55rem;
+  font-size: 0.9rem;
+  font-style: italic;
+  color: rgba(246, 196, 83, 0.85);
+  letter-spacing: 0.03em;
+}
+
+/* Whisper-Quiet Micro-Footer */
+.micro-footer {
+  margin-top: 1.35rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: rgba(255, 248, 231, 0.36);
+  transition: color 0.25s ease;
+}
+
+.micro-footer:hover {
+  color: rgba(255, 248, 231, 0.72);
+}
+
+body.is-fs .micro-footer {
+  display: none;
+}
