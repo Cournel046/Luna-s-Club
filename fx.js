@@ -14,6 +14,7 @@
   const motes = [];
   const shootingStars = [];
   let nextShoot = 2.5;
+  let zoomiesUntil = 0;
 
   // Foreground FX entities
   const confetti = [];
@@ -98,18 +99,22 @@
     if (fxCtx) fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  function spawnShootingStar() {
-    const startX = W * (0.15 + Math.random() * 0.7);
-    const startY = H * (0.04 + Math.random() * 0.28);
-    const angle = (Math.PI * 0.16) + Math.random() * 0.24;
-    const speed = 560 + Math.random() * 320;
+  const NEON_SHOOT = ['rgba(0, 240, 255,', 'rgba(255, 78, 198,', 'rgba(255, 232, 102,', 'rgba(180, 120, 255,'];
+
+  function spawnShootingStar(neon = false) {
+    const startX = W * (neon ? (0.05 + Math.random() * 0.9) : (0.15 + Math.random() * 0.7));
+    const startY = H * (neon ? (0.02 + Math.random() * 0.52) : (0.04 + Math.random() * 0.28));
+    const angle = (Math.PI * 0.14) + Math.random() * 0.26;
+    const speed = (neon ? 740 : 560) + Math.random() * 360;
     shootingStars.push({
       x: startX,
       y: startY,
       vx: Math.cos(angle) * speed * (Math.random() < 0.5 ? 1 : -1),
       vy: Math.sin(angle) * speed,
       life: 1,
-      len: 75 + Math.random() * 65
+      len: (neon ? 105 : 75) + Math.random() * 75,
+      rgbaPrefix: neon ? NEON_SHOOT[Math.floor(Math.random() * NEON_SHOOT.length)] : 'rgba(255, 250, 224,',
+      width: neon ? 3.2 : 2.2
     });
   }
 
@@ -163,11 +168,13 @@
         skyCtx.fill();
       }
 
-      // 3. Shooting stars
+      // 3. Shooting stars (rapid neon meteor shower during 3 AM Zoomies!)
+      const isZoomies = performance.now() < zoomiesUntil;
       nextShoot -= dt;
       if (nextShoot <= 0) {
-        spawnShootingStar();
-        nextShoot = 4.2 + Math.random() * 6.5;
+        spawnShootingStar(isZoomies);
+        if (isZoomies && Math.random() < 0.55) spawnShootingStar(true);
+        nextShoot = isZoomies ? (0.14 + Math.random() * 0.16) : (4.2 + Math.random() * 6.5);
       }
       for (let i = shootingStars.length - 1; i >= 0; i--) {
         const ss = shootingStars[i];
@@ -179,11 +186,12 @@
         const tx = ss.x - (ss.vx / mag) * ss.len;
         const ty = ss.y - (ss.vy / mag) * ss.len;
         const g = skyCtx.createLinearGradient(ss.x, ss.y, tx, ty);
-        g.addColorStop(0, 'rgba(255, 250, 224, ' + (ss.life * 0.95).toFixed(2) + ')');
-        g.addColorStop(1, 'rgba(255, 250, 224, 0)');
+        const pref = ss.rgbaPrefix || 'rgba(255, 250, 224,';
+        g.addColorStop(0, pref + ' ' + (ss.life * 0.98).toFixed(2) + ')');
+        g.addColorStop(1, pref + ' 0)');
         skyCtx.globalAlpha = 1;
         skyCtx.strokeStyle = g;
-        skyCtx.lineWidth = 2.2;
+        skyCtx.lineWidth = ss.width || 2.2;
         skyCtx.lineCap = 'round';
         skyCtx.beginPath();
         skyCtx.moveTo(ss.x, ss.y);
@@ -379,11 +387,23 @@
     setTimeout(() => fireworkBurst(W * 0.68, H * 0.28, 42), 1120);
   }
 
+  function startZoomiesMode(durationMs = 7600) {
+    zoomiesUntil = performance.now() + durationMs;
+    nextShoot = 0;
+    for (let i = 0; i < 4; i++) spawnShootingStar(true);
+  }
+
+  function stopZoomiesMode() {
+    zoomiesUntil = 0;
+  }
+
   global.LunaFX = {
     init,
     launchConfetti,
     fireworkBurst,
     sparkleRing,
-    partyFireworksShow
+    partyFireworksShow,
+    startZoomiesMode,
+    stopZoomiesMode
   };
 })(window);

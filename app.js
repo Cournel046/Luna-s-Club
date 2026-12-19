@@ -24,9 +24,11 @@
     { e: '☀️',                t: 'Wish 7: may every sunbeam find the perfect nap spot' },
     { i: 'photos/owner.jpg',  t: 'Best Owner Award 🏆 Official snack dispenser, head scratcher and pillow. Luna says: 10/10, would nap on again!' },
     { e: '🐟',                t: 'Wish 9: may the treat bowl never be empty' },
+    { e: '🧶',                t: 'Wish 10: endless yarn balls, cardboard boxes, and 3 AM zoomies' },
+    { e: '👑',                t: 'Wish 11: one whole year of ruling the house like the queen she is' },
     {
       e: '🌙',
-      t: 'Happy 10 months, Luna! You are the best little moon. (Add your own note here!)',
+      t: 'Happy 12 months (1 whole year!), Luna! You are the best little moon. (Add your own note here!)',
       sig: '— Karanvir Ghai'
     }
   ];
@@ -143,8 +145,9 @@
   const dressLuna = $('#dress-luna');
   const cakeLuna = $('#cake-luna');
   const introLuna = $('#intro-luna');
+  const zoomieLuna = $('#zoomie-luna');
 
-  [clubLuna, dressLuna, cakeLuna, introLuna].forEach(el => {
+  [clubLuna, dressLuna, cakeLuna, introLuna, zoomieLuna].forEach(el => {
     if (el && Rig) Rig.mount(el);
   });
 
@@ -162,7 +165,7 @@
   }
 
   function syncAllLunas(popCategory = null) {
-    [clubLuna, dressLuna, cakeLuna, introLuna, $('#gl')].forEach(el => {
+    [clubLuna, dressLuna, cakeLuna, introLuna, zoomieLuna, $('#gl')].forEach(el => {
       if (el) W.applyWardrobeToSVG(el, state.outfit);
     });
 
@@ -317,7 +320,7 @@
     'Purrrr... right between the ears! 💤💗',
     '*leans into your hand* More head scritches! 🐱',
     'Mrrrow! You found my favorite spot! ✨',
-    'Ten whole months of being spoiled! 🌙'
+    'Twelve whole months of being spoiled! 🌙'
   ];
 
   countEl.textContent = 'Pets for Luna: ' + state.pets;
@@ -681,7 +684,7 @@
     ctx.fillStyle = '#fff8e7';
     ctx.font = 'bold 42px "Trebuchet MS", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText("Luna's 10-Month Style Card 🌙", 450, 88);
+    ctx.fillText("Luna's 12-Month Style Card 🌙", 450, 88);
 
     const temp = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     temp.innerHTML = Rig.getCleanSnapshotInner();
@@ -710,7 +713,7 @@
       ctx.fillText(W.getStyleRating(state.outfit), 450, 948);
       ctx.fillStyle = '#685b8f';
       ctx.font = '26px "Trebuchet MS", sans-serif';
-      ctx.fillText("Welcome to Luna's Club • Happy 10 Months!", 450, 998);
+      ctx.fillText("Welcome to Luna's Club • Happy 12 Months!", 450, 998);
 
       const pngUrl = canvas.toDataURL('image/png');
       snapPreview.src = pngUrl;
@@ -1015,11 +1018,11 @@
   });
 
   // =========================================================================
-  // VIEW 3: 10-STAR CONSTELLATION MAP
+  // VIEW 3: 12-STAR CONSTELLATION MAP
   // =========================================================================
   const STAR_COORDS = [
-    [12, 72], [26, 42], [40, 62], [52, 24], [66, 48],
-    [80, 20], [88, 58], [72, 80], [48, 86], [28, 84]
+    [10, 68], [20, 40], [32, 58], [43, 22], [55, 44], [67, 18],
+    [80, 34], [90, 58], [79, 80], [61, 86], [42, 82], [23, 84]
   ];
   const constBox = $('#const');
   const constSvg = constBox.querySelector('svg');
@@ -1038,7 +1041,7 @@
     const b = document.createElement('button');
     b.className = 'st' + (state.seenStars[i] ? ' lit' : '');
     b.textContent = '⭐';
-    b.setAttribute('aria-label', 'Star ' + (i + 1) + ' of 10');
+    b.setAttribute('aria-label', 'Star ' + (i + 1) + ' of 12');
     b.style.left = p[0] + '%';
     b.style.top = p[1] + '%';
     b.addEventListener('click', (e) => {
@@ -1060,15 +1063,15 @@
   function updateStarProgress(justCompleted = false) {
     updateStarLines();
     const found = Object.keys(state.seenStars).length;
-    if (found >= 10) {
+    if (found >= 12) {
       constBox.classList.add('done');
-      progEl.textContent = 'Constellation complete! Happy 10 months, Luna! 🌙✨';
+      progEl.textContent = 'Constellation complete! Happy 12 months (1st Birthday), Luna! 🌙✨';
       if (justCompleted) {
         A.sfx.fanfare();
         if (FX) FX.partyFireworksShow();
       }
     } else {
-      progEl.textContent = 'Stars found: ' + found + ' / 10';
+      progEl.textContent = 'Stars found: ' + found + ' / 12';
     }
   }
   updateStarProgress(false);
@@ -1096,7 +1099,7 @@
       state.seenStars[activeStarIdx] = 1;
       store.set('luna_stars', state.seenStars);
       starButtons[activeStarIdx].classList.add('lit');
-      updateStarProgress(Object.keys(state.seenStars).length === 10);
+      updateStarProgress(Object.keys(state.seenStars).length === 12);
     }
     card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
@@ -1128,7 +1131,7 @@
   const bRelight = $('#bRelight');
   const flyingSlice = $('#flyingSlice');
 
-  let litCount = 10;
+  let litCount = 12;
   let slicesEaten = 0;
   const MAX_SLICES = 6;
   let swipingCandles = false;
@@ -1215,7 +1218,7 @@
 
   const SLICE_LINES = [
     '*nom nom* Best strawberry-tuna frosting ever!! 🍰😻',
-    'Mmm!! 10/10 would turn 10 months again! 🐾✨',
+    'Mmm!! 10/10 would turn 12 months again! 🐾✨',
     'Wait... save a tiny bite for my favorite human! 💗',
     '*licks whiskers* Got frosting on my pink nose! 🐽🍰',
     'More cake = more zoomies at 3 AM!! 😼🎉',
@@ -1250,7 +1253,7 @@
     'POP! ✨ Make an extra wish!',
     'POP! 🐾 That one was super loud!',
     'POP! 💖 Confetti everywhere!',
-    'POP! 🌙 Best 10-month party ever!'
+    'POP! 🌙 Best 1st birthday party ever!'
   ];
   $$('.p-balloon').forEach((b, idx) => {
     b.addEventListener('click', (e) => {
@@ -1271,24 +1274,24 @@
     A.sfx.fanfare();
     if (FX) FX.partyFireworksShow();
     performCuteAct(cakeLuna, 'twirl');
-    cm.textContent = 'FIREWORKS TIME!! Happy 10 Months, Luna! 🎆🌙';
+    cm.textContent = 'FIREWORKS TIME!! Happy 12 Months, Luna! 🎆🌙';
   });
 
   function updateCandleGlow() {
-    const ratio = litCount / 10;
+    const ratio = litCount / 12;
     cakeStage.style.setProperty('--glow', (0.16 + ratio * 0.84).toFixed(2));
     if (litCount > 0) {
-      cakeBadge.textContent = '🕯️ ' + litCount + ' / 10 Candles Lit';
+      cakeBadge.textContent = '🕯️ ' + litCount + ' / 12 Candles Lit';
     } else if (slicesEaten < MAX_SLICES) {
       cakeBadge.textContent = '🍰 Slices Fed: ' + slicesEaten + ' / ' + MAX_SLICES;
     } else {
-      cakeBadge.textContent = '💖 Cake Devoured! Happy 10 Months!';
+      cakeBadge.textContent = '💖 Cake Devoured! Happy 12 Months!';
     }
   }
 
   function buildCake() {
     cn.innerHTML = '';
-    litCount = 10;
+    litCount = 12;
     slicesEaten = 0;
     cakeWrap.dataset.eaten = '0';
     cakeWrap.classList.remove('slice-ready');
@@ -1299,7 +1302,7 @@
 
     $$('.p-balloon').forEach(b => b.classList.remove('popped'));
 
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 12; i++) {
       const b = document.createElement('button');
       b.className = 'cd';
       b.type = 'button';
@@ -1309,7 +1312,7 @@
       cn.appendChild(b);
     }
     updateCandleGlow();
-    cm.textContent = 'Sing, make a wish, then swipe, tap, or blow out all 10 candles! ✨';
+    cm.textContent = 'Sing, make a wish, then swipe, tap, or blow out all 12 candles! ✨';
   }
 
   cn.addEventListener('pointerdown', (e) => {
@@ -1339,7 +1342,7 @@
       bBlow.hidden = true;
       bFeed.hidden = false;
       bRelight.textContent = '🎂 Fresh Cake';
-      cm.textContent = 'WISH GRANTED!! 🎉 Happy 10 months, Luna! Now feed her a slice! 🍰';
+      cm.textContent = 'WISH GRANTED!! 🎉 Happy 12 months (1st Birthday), Luna! Now feed her a slice! 🍰';
 
       Tw.tween(480, (e) => {
         bFeed.style.transform = 'scale(' + (0.4 + e * 0.6).toFixed(3) + ')';
@@ -1357,7 +1360,7 @@
 
   function feedLunaSlice() {
     if (litCount > 0) {
-      cm.textContent = 'Blow out all 10 candles first so Luna can make her wish! 🕯️';
+      cm.textContent = 'Blow out all 12 candles first so Luna can make her wish! 🕯️';
       return;
     }
     if (slicesEaten >= MAX_SLICES) {
@@ -1412,7 +1415,7 @@
       feedLunaSlice();
     } else {
       performCuteAct(cakeLuna, 'biscuits');
-      cm.textContent = 'Yay!! It’s my 10-month birthday party! 🎂🌙';
+      cm.textContent = 'Yay!! It’s my 12-month (1st) birthday party! 🎂🌙';
     }
   });
 
@@ -1453,7 +1456,7 @@
         if (!wasStopped) {
           performCuteAct(cakeLuna, 'biscuits');
           if (FX) FX.launchConfetti(60);
-          if (litCount > 0) cm.textContent = 'Yay!! Now blow out all 10 candles! 🌬️🕯️';
+          if (litCount > 0) cm.textContent = 'Yay!! Now blow out all 12 candles! 🌬️🕯️';
         }
       }
     );
@@ -1524,6 +1527,138 @@
   });
 
   buildCake();
+
+  // =========================================================================
+  // SECRET "3 AM ZOOMIES" EASTER EGG (Tap the top-right glowing moon 3 times!)
+  // =========================================================================
+  const secretMoon = $('#secretMoon');
+  const zoomiesLayer = $('#zoomies-layer');
+  const zoomiesToast = $('#zoomies-toast');
+  const zoomiesRunner = $('#zoomies-runner');
+
+  let moonTaps = 0;
+  let moonResetTimer = 0;
+  let zoomiesActive = false;
+
+  function spawnZoomieTrail(x, y) {
+    const el = document.createElement('span');
+    el.className = 'zoomie-trail';
+    const icons = ['🐾', '⚡', '✨', '💨', '🌈'];
+    el.textContent = icons[Math.floor(Math.random() * icons.length)];
+    el.style.left = x.toFixed(0) + 'px';
+    el.style.top = y.toFixed(0) + 'px';
+    el.style.setProperty('--zr', ((Math.random() - 0.5) * 45).toFixed(0) + 'deg');
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 650);
+  }
+
+  function triggerZoomiesEasterEgg() {
+    if (zoomiesActive) return;
+    zoomiesActive = true;
+    wakeLuna();
+
+    document.body.classList.add('zoomies-mode');
+    zoomiesLayer.hidden = false;
+    setTimeout(() => zoomiesToast.classList.add('show'), 20);
+
+    if (zoomieLuna) {
+      W.applyWardrobeToSVG(zoomieLuna, state.outfit);
+      if (Rig && Rig.setZoomiesPose) Rig.setZoomiesPose(zoomieLuna, true);
+    }
+
+    if (A && A.sfx && A.sfx.zoomies) A.sfx.zoomies();
+    if (FX) {
+      FX.startZoomiesMode(7400);
+      FX.partyFireworksShow();
+    }
+
+    if (state.route === 'club' && msg) {
+      msg.textContent = "NYOOOOM!! IT'S 3:00 AM AND I HAVE INFINITE ENERGY!! ⚡🐱💨";
+    }
+
+    // 4 high-speed choreographed passes tearing across the entire viewport!
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const rw = zoomiesRunner.offsetWidth || 150;
+    const passes = [
+      // Pass 1: Left -> Right low sprint with bouncy hops
+      { dur: 1450, delay: 120,  x0: -rw,      x1: vw + rw, y0: vh * 0.66, y1: vh * 0.58, hop: 48, hops: 3, dir: 1 },
+      // Pass 2: Right -> Left high mid-air diagonal rocket leap!
+      { dur: 1350, delay: 1650, x0: vw + rw,  x1: -rw,     y0: vh * 0.28, y1: vh * 0.42, hop: 68, hops: 2, dir: -1 },
+      // Pass 3: Left -> Right turbo chaotic sprint across center!
+      { dur: 1200, delay: 3120, x0: -rw,      x1: vw + rw, y0: vh * 0.50, y1: vh * 0.34, hop: 58, hops: 3, dir: 1 },
+      // Pass 4: Right -> Left victory sprint with massive leaps!
+      { dur: 1480, delay: 4480, x0: vw + rw,  x1: -rw,     y0: vh * 0.62, y1: vh * 0.54, hop: 78, hops: 3, dir: -1 }
+    ];
+
+    passes.forEach((p, idx) => {
+      let lastTrailT = 0;
+      if (idx === 2) {
+        setTimeout(() => {
+          if (FX) FX.fireworkBurst(vw * 0.5, vh * 0.32, 54);
+          if (A && A.sfx) A.sfx.meow();
+        }, p.delay + 450);
+      }
+      Tw.tween(p.dur, (_, r) => {
+        const curX = p.x0 + (p.x1 - p.x0) * r;
+        const baseY = p.y0 + (p.y1 - p.y0) * r;
+        const arcY = -Math.abs(Math.sin(r * Math.PI * p.hops)) * p.hop;
+        const curY = baseY + arcY;
+        const lean = p.dir * (14 + Math.cos(r * Math.PI * p.hops * 2) * 8);
+        zoomiesRunner.style.transform =
+          'translate3d(' + (curX - rw / 2).toFixed(1) + 'px,' + (curY - rw / 2).toFixed(1) + 'px,0) ' +
+          'rotate(' + lean.toFixed(1) + 'deg) scaleX(' + p.dir + ')';
+
+        const now = performance.now();
+        if (now - lastTrailT > 65 && curX > 0 && curX < vw) {
+          lastTrailT = now;
+          spawnZoomieTrail(curX - p.dir * (rw * 0.32), curY + rw * 0.25);
+        }
+      }, { delay: p.delay, ease: 'linear' });
+    });
+
+    // Cleanly land back into peaceful moonlit mode after the 4th pass
+    setTimeout(() => {
+      zoomiesToast.classList.remove('show');
+      document.body.classList.remove('zoomies-mode');
+      if (FX) FX.stopZoomiesMode();
+      if (Rig && Rig.setZoomiesPose && zoomieLuna) Rig.setZoomiesPose(zoomieLuna, false);
+
+      setTimeout(() => {
+        zoomiesLayer.hidden = true;
+        zoomiesActive = false;
+        if (state.route === 'club') {
+          performCuteAct(clubLuna, 'twirl');
+          msg.textContent = '*pant pant* ...okay back to being an innocent little angel 😇🌙';
+        }
+      }, 380);
+    }, 6350);
+  }
+
+  if (secretMoon) {
+    secretMoon.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (zoomiesActive) return;
+
+      clearTimeout(moonResetTimer);
+      moonTaps++;
+      secretMoon.classList.add('moon-tap');
+      setTimeout(() => secretMoon.classList.remove('moon-tap'), 220);
+
+      const r = secretMoon.getBoundingClientRect();
+      const mx = r.left + r.width / 2;
+      const my = r.top + r.height / 2;
+
+      if (moonTaps < 3) {
+        if (A && A.sfx && A.sfx.moonChime) A.sfx.moonChime(moonTaps);
+        if (FX) FX.sparkleRing(mx, my, moonTaps === 1 ? '#ffe27a' : '#ff7ab6', moonTaps === 1 ? 14 : 22);
+        moonResetTimer = setTimeout(() => { moonTaps = 0; }, 2600);
+      } else {
+        moonTaps = 0;
+        triggerZoomiesEasterEgg();
+      }
+    });
+  }
 
   // =========================================================================
   // BOOT

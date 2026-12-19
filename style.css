@@ -62,16 +62,25 @@ button, a, [role="button"], .luna-svg, .item-card {
   top: max(14px, 3vh);
   right: max(14px, 5vw);
   width: clamp(58px, 12vw, 114px);
-  aspect-ratio: 1;
+  height: clamp(58px, 12vw, 114px);
+  min-height: 0;
+  padding: 0;
+  border: none;
   border-radius: 50%;
-  z-index: -2;
-  pointer-events: none;
+  z-index: 45;
+  pointer-events: auto;
+  cursor: var(--paw-pointer);
   background: radial-gradient(circle at 35% 35%, #fffbe8, #f6e7a8 72%);
   box-shadow:
     0 0 55px 16px rgba(255, 238, 170, 0.28),
     0 0 130px 48px rgba(255, 238, 170, 0.12);
   animation: moonFloat 7s ease-in-out infinite;
+  -webkit-tap-highlight-color: transparent;
 }
+.moon:hover { transform: none; filter: brightness(1.06); }
+.moon:focus { outline: none; }
+.moon:focus-visible { outline: 2px solid rgba(255, 238, 170, 0.85); outline-offset: 5px; }
+body.is-fs .moon { display: none; }
 
 @keyframes moonFloat {
   0%, 100% { transform: translateY(0) scale(1); }
@@ -1067,12 +1076,12 @@ body.is-fs .hud, .games-shell:fullscreen .hud { max-width: 780px; }
 }
 .cake-wrap[data-eaten="6"] .cake-crumbs { display: block; }
 
-/* 10 Tall Realistic Candles */
+/* 12 Tall Realistic Candles */
 #cn {
   position: absolute;
   top: 0;
-  left: 11%;
-  right: 11%;
+  left: 9%;
+  right: 9%;
   display: flex;
   justify-content: space-between;
   z-index: 6;
@@ -1081,7 +1090,7 @@ body.is-fs .hud, .games-shell:fullscreen .hud { max-width: 780px; }
 
 .cd, .cd:hover, .cd:focus-visible {
   position: relative;
-  width: clamp(14px, 2vw, 20px);
+  width: clamp(11px, 1.7vw, 17px);
   height: clamp(42px, 6.2vh, 54px);
   padding: 0; min-height: 0; border: none; border-radius: 5px;
   background: repeating-linear-gradient(135deg, #ffd1e1 0 6px, #ffffff 6px 12px);
@@ -1102,9 +1111,9 @@ body.is-fs .hud, .games-shell:fullscreen .hud { max-width: 780px; }
   position: absolute;
   left: 50%;
   top: -24px;
-  width: clamp(12px, 1.8vw, 16px);
+  width: clamp(10px, 1.5vw, 14px);
   height: clamp(20px, 3vh, 26px);
-  margin-left: calc(clamp(12px, 1.8vw, 16px) / -2);
+  margin-left: calc(clamp(10px, 1.5vw, 14px) / -2);
   border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
   background: radial-gradient(#ffffff 0 22%, #fff39e 42%, #ffb020 72%, #ff6200 100%);
   box-shadow:
@@ -1317,7 +1326,7 @@ body.is-fs .hud, .games-shell:fullscreen .hud { max-width: 780px; }
   80% { transform: translateY(-13px); }
 }
 
-/* Star 10 Personal Note Sign-Off */
+/* Star 12 Personal Note Sign-Off */
 .star-sig {
   margin-top: 0.55rem;
   font-size: 0.9rem;
@@ -1341,4 +1350,122 @@ body.is-fs .hud, .games-shell:fullscreen .hud { max-width: 780px; }
 
 body.is-fs .micro-footer {
   display: none;
+}
+
+/* =========================================================================
+   SECRET "3 AM ZOOMIES" EASTER EGG (Neon Disco Sky + Full-Speed Runner)
+   ========================================================================= */
+.moon.moon-tap {
+  box-shadow:
+    0 0 70px 26px rgba(255, 238, 170, 0.62),
+    0 0 155px 60px rgba(255, 130, 195, 0.34);
+}
+
+#backdrop {
+  transition: filter 0.6s ease;
+}
+
+body.zoomies-mode #backdrop {
+  background:
+    radial-gradient(62% 52% at 22% 20%, rgba(255, 46, 165, 0.62) 0%, transparent 70%),
+    radial-gradient(62% 52% at 82% 22%, rgba(0, 238, 255, 0.56) 0%, transparent 70%),
+    radial-gradient(68% 54% at 50% 88%, rgba(255, 224, 92, 0.42) 0%, transparent 72%),
+    linear-gradient(135deg, #16053d 0%, #3a0763 45%, #091d5e 100%);
+  animation: discoSkyPulse 2.4s linear infinite;
+}
+
+@keyframes discoSkyPulse {
+  0%   { filter: hue-rotate(0deg) saturate(1.35) brightness(1.06); }
+  50%  { filter: hue-rotate(155deg) saturate(1.55) brightness(1.16); }
+  100% { filter: hue-rotate(360deg) saturate(1.35) brightness(1.06); }
+}
+
+body.zoomies-mode .moon {
+  background: radial-gradient(circle at 35% 35%, #ffffff 0%, #ff8ae2 44%, #52f2ff 82%, #ffe27a 100%);
+  box-shadow:
+    0 0 58px 20px rgba(255, 92, 200, 0.72),
+    0 0 135px 52px rgba(0, 240, 255, 0.46);
+  animation: discoMoonSpin 1.1s linear infinite;
+}
+
+@keyframes discoMoonSpin {
+  0%   { transform: scale(1.08) rotate(0deg); }
+  50%  { transform: scale(1.18) rotate(180deg); }
+  100% { transform: scale(1.08) rotate(360deg); }
+}
+
+/* Hide parked Club Luna while she's literally tearing across the screen! */
+body.zoomies-mode #luna {
+  opacity: 0.14;
+  transform: scale(0.86);
+  filter: blur(2px);
+  transition: opacity 0.28s ease, transform 0.28s ease, filter 0.28s ease;
+}
+
+.zoomies-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 245;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.zoomies-toast {
+  position: fixed;
+  top: max(18px, calc(env(safe-area-inset-top) + 12px));
+  left: 50%;
+  transform: translateX(-50%) scale(0.8);
+  opacity: 0;
+  padding: 0.52rem 1.25rem;
+  border-radius: 999px;
+  font-size: clamp(0.86rem, 3vw, 1.05rem);
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #ffffff;
+  white-space: nowrap;
+  background: linear-gradient(90deg, #ff2ea5, #7b4dff, #00e1ff);
+  background-size: 220% 100%;
+  border: 2px solid rgba(255, 255, 255, 0.78);
+  box-shadow: 0 0 28px rgba(255, 46, 165, 0.65), 0 0 44px rgba(0, 225, 255, 0.45);
+  transition: opacity 0.28s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: neonBannerFlow 1.6s linear infinite;
+}
+
+.zoomies-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
+@keyframes neonBannerFlow {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 220% 50%; }
+}
+
+.zoomies-runner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: clamp(118px, 19vw, 175px);
+  will-change: transform;
+  filter: drop-shadow(0 0 20px rgba(0, 240, 255, 0.72)) drop-shadow(0 10px 22px rgba(255, 46, 165, 0.52));
+}
+
+.zoomie-luna-svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.zoomie-trail {
+  position: fixed;
+  pointer-events: none;
+  z-index: 242;
+  font-size: 1.35rem;
+  transform: translate(-50%, -50%);
+  animation: zoomieTrailFade 0.62s ease-out forwards;
+}
+
+@keyframes zoomieTrailFade {
+  0%   { opacity: 0.95; transform: translate(-50%, -50%) scale(1.15) rotate(var(--zr, 0deg)); }
+  100% { opacity: 0;    transform: translate(-50%, -75%) scale(0.35) rotate(var(--zr, 0deg)); }
 }

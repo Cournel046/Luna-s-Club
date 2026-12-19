@@ -1,10 +1,10 @@
-# Luna's Club 🌙 — Zero-Dependency 60fps Spring + 2-Bone IK Cat SPA (v6)
+# Luna's Club 🌙 — 1st Birthday (12 Months) Edition
 
-100% self-contained (zero external CDNs, works offline & on GitHub Pages) with a real-time **Second-Order Spring Physics + Analytical 2-Bone IK + Clipped-Eyelid + Continuous Cubic Bezier Tail Engine** (`luna-rig.js`).
+100% self-contained static SPA for GitHub Pages (`https://cournel046.github.io/Luna-s-Club/`) with zero external CDNs.
 
-## What's Fixed & Upgraded in v6
-- **Removed External GSAP CDN:** No more 404 CDN failures or conflicting SVG matrix pivots — everything runs on a custom zero-dependency 60fps spring & tween engine.
-- **Analytical 2-Bone Inverse Kinematics:** Front arms and the hind ear-scratch leg bend cleanly outward via smooth quadratic Bezier curves with seamless shoulder blending — zero twisted limbs, zero floating hips, zero noodle seams.
-- **True `<clipPath>` Eyelids:** Upper & lower eyelids animate strictly inside Luna's circular amber irises — zero rectangular eyelid artifacts.
-- **1-Path Continuous Cubic Bezier Tail:** 4-point wave physics with zero joint kinks across 7 emotional moods (`calm`, `happy`, `playful`, `curious`, `stretch`, `sleepy`, `loaf`).
-- **Interruptible Second-Order Spring Physics:** Switching between *Wash Paw*, *Biscuits*, *Stretch*, *Scratch*, *Swat*, *Twirl*, *Meow*, and *Loaf* mid-motion glides seamlessly with real physical momentum.
+## Features
+- **Living 60fps Cat Rig (`luna-rig.js`):** Second-order spring physics, analytical 2-bone IK limbs, clipped eyelids, continuous Cubic Bezier tail, and 8 interactive cat behaviors.
+- **62-Item Dress-Up Studio + 3 Arcade Games:** Outfits sync across every Luna instance, including Polaroid portrait PNG export.
+- **12-Star Constellation Map & 12-Candle Fullscreen Cake Party:** Real photos, custom wishes, signed Star 12 birthday note, singing music box, mic candle blow, and slice feeding.
+- **WhatsApp / Instagram Rich Preview & PWA Polish:** Custom 1200×630 `og-preview.jpg` Open Graph card, custom `favicon.svg` + PNG app icons, and `manifest.json` for Home-Screen standalone install.
+- **Secret "3 AM Zoomies" Easter Egg:** Tap the glowing top-right moon 3 times to unleash a neon disco sky, shooting star shower, and Luna tearing across the screen at full speed.

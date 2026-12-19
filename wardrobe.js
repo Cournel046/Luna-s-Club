@@ -82,7 +82,7 @@
       },
       {
         id: 'tutu', name: 'Starlight Tutu', icon: '🩰', act: 'twirl',
-        comment: 'Watch my 10-month pirouette! 🩰✨',
+        comment: 'Watch my 1st-birthday pirouette! 🩰✨',
         svg: '<path d="M86 166 Q120 178 154 166 L158 202 L82 202 Z" fill="#ff9ec8" stroke="#e46da4" stroke-width="1.8"/>' +
              '<path d="M78 202 Q52 214 54 234 Q74 244 88 232 Q104 248 120 234 Q136 248 152 232 Q166 244 186 234 Q188 214 162 202 Z" fill="#ffd1e8" fill-opacity=".92" stroke="#ff8cbf" stroke-width="2"/>' +
              '<path d="M82 204 Q120 214 158 204" fill="none" stroke="#ffe27a" stroke-width="3.5"/>' +
@@ -227,7 +227,7 @@
     hat: [
       {
         id: 'party', name: 'Party Hat', icon: '🎉', act: 'hop',
-        comment: 'Happy 10 months to MEEE! 🎉🎂',
+        comment: 'Happy 12 months (1 whole year!) to MEEE! 🎉🎂',
         svg: '<polygon points="120,6 96,66 146,66" fill="#ff7ab6" stroke="#d9528f" stroke-width="1.5"/>' +
              '<path d="M104,44l30-8M100,56l40-10" stroke="#fff" stroke-width="3" stroke-dasharray="1 7" stroke-linecap="round"/>' +
              '<circle cx="120" cy="8" r="7.5" fill="#ffe27a"/>'
@@ -503,12 +503,12 @@
              '</g>'
       },
       {
-        id: 'balloon', name: '"10" Birthday Balloon', icon: '🎈', act: 'hop',
-        comment: '10 whole months of being adorable! 🎈✨',
+        id: 'balloon', name: '"12" Birthday Balloon', icon: '🎈', act: 'hop',
+        comment: '12 whole months (1 full year!) of being adorable! 🎈✨',
         svg: '<path d="M64 226 Q50 202 42 178" fill="none" stroke="#fff" stroke-width="1.8"/>' +
              '<ellipse cx="40" cy="150" rx="22" ry="27" fill="#ff6b9e" stroke="#d44276" stroke-width="2"/>' +
              '<ellipse cx="33" cy="140" rx="5" ry="9" fill="rgba(255,255,255,.35)"/>' +
-             '<text x="40" y="157" text-anchor="middle" fill="#fff" font-weight="800" font-size="18">10</text>'
+             '<text x="40" y="157" text-anchor="middle" fill="#fff" font-weight="800" font-size="18">12</text>'
       },
       {
         id: 'cupcake', name: 'Birthday Cupcake', icon: '🧁', act: 'lick',

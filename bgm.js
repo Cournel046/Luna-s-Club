@@ -153,7 +153,7 @@
     ['E5', 'C4', 1.0,  'Happy Birth-'],
     ['C5', 'G4', 1.0,  'Happy Birthday'],
     ['D5', 'B3', 1.0,  'Happy Birthday to'],
-    ['C5', 'C4', 2.5,  'Happy 10 Months, Luna!! 🎂✨']
+    ['C5', 'C4', 2.5,  'Happy 12 Months, Luna!! 🎂✨']
   ];
 
   function stopHappyBirthday() {
@@ -443,6 +443,23 @@
       const t = c.currentTime;
       playBell(N.G5, t, 0.14, 0.26, sfxGain, 'sine');
       playBell(N.C6, t + 0.05, 0.18, 0.28, sfxGain, 'sine');
+    },
+    moonChime(tapNum = 1) {
+      const c = ensureCtx(); if (!c) return;
+      const t = c.currentTime;
+      const base = tapNum === 1 ? N.G5 : N.B5;
+      playBell(base, t, 0.28, 0.3, sfxGain, 'sine');
+      playBell(base * 1.5, t + 0.06, 0.32, 0.18, sfxGain, 'triangle');
+    },
+    zoomies() {
+      const c = ensureCtx(); if (!c) return;
+      const t = c.currentTime;
+      const riff = ['C5', 'E5', 'G5', 'C6', 'D6', 'C6', 'A5', 'G5', 'E5', 'G5', 'B5', 'D6', 'C6'];
+      riff.forEach((n, i) => {
+        playBell(N[n], t + i * 0.068, 0.16, 0.3, sfxGain, i % 2 === 0 ? 'triangle' : 'sine');
+      });
+      setTimeout(() => this.meow(), 260);
+      setTimeout(() => this.twirl(), 1150);
     }
   };
 

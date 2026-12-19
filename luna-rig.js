@@ -1169,6 +1169,32 @@
     });
   }
 
+  // Full 3 AM Zoomies expression: giant boba pupils, airplane ears, ecstatic open mouth & wild tail!
+  function setZoomiesPose(svg, active) {
+    const rig = rigs.get(svg);
+    if (!rig) return;
+    clearTimeline(rig);
+    const s = rig.s;
+    if (active) {
+      rig.busy = true;
+      rig.sleeping = false;
+      rig.loafing = false;
+      rig.mood = 'playful';
+      s.pupilDil.t = 1.62;
+      s.earL.t = -26; s.earR.t = 26;
+      s.blush.t = 1;
+      s.mouthO.t = 0.85; s.mouthSX.t = 1.05; s.mouthSY.t = 0.9;
+      s.tongueA.t = 0.8; s.tongueY.t = 2;
+      s.whiskL.t = 14; s.whiskR.t = -14;
+      s.armLA.t = 0.9; s.armRA.t = 0.9;
+      s.pawLBean.t = 1; s.pawRBean.t = 1;
+      s.pawLX.t = 70; s.pawLY.t = 218; s.pawLRot.t = -24;
+      s.pawRX.t = 170; s.pawRY.t = 218; s.pawRRot.t = 24;
+    } else {
+      finishAct(rig, false);
+    }
+  }
+
   // Clean static portrait SVG string for Polaroid PNG export
   function getCleanSnapshotInner() {
     return buildSkeletonSVG('snap');
@@ -1182,6 +1208,7 @@
     playAct,
     playNom,
     playHeadPet,
+    setZoomiesPose,
     getCleanSnapshotInner,
     isBusy: (svg) => { const r = rigs.get(svg); return !!(r && r.busy); }
   };

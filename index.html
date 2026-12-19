@@ -3,20 +3,52 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Luna's Club 🌙 — Happy 10 Months!</title>
+  <title>Luna's Club 🌙 — Happy 12 Months (1st Birthday)!</title>
   <meta name="theme-color" content="#080c24">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="description" content="Welcome to Luna's Club! Celebrating 10 months of the cutest little moon.">
+  <meta name="apple-mobile-web-app-title" content="Luna's Club">
+  <meta name="description" content="Welcome to Luna's Club! Celebrating 12 months (1 whole year!) of the cutest little moon.">
   <meta name="author" content="Karanvir Ghai">
+
+  <!-- WhatsApp, Instagram & Social Rich Link Preview (Open Graph) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Luna's Club">
+  <meta property="og:url" content="https://cournel046.github.io/Luna-s-Club/">
+  <meta property="og:title" content="Luna's 1st Birthday Club 🌙">
+  <meta property="og:description" content="Happy 12 months, little moon! Pet Luna, try 62+ outfits, explore her 12-star memory map &amp; blow out 12 birthday candles.">
+  <meta property="og:image" content="https://cournel046.github.io/Luna-s-Club/og-preview.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Luna surrounded by hearts — Luna's 1st Birthday Club">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Luna's 1st Birthday Club 🌙">
+  <meta name="twitter:description" content="Happy 12 months, little moon! Pet Luna, try 62+ outfits, explore her 12-star memory map &amp; blow out 12 birthday candles.">
+  <meta name="twitter:image" content="https://cournel046.github.io/Luna-s-Club/og-preview.jpg">
+
+  <!-- Custom Luna Favicon & Home-Screen App Mode -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.json">
+
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <!-- Fixed seamless night sky + 60fps Canvas Living Sky & FX -->
   <div id="backdrop" aria-hidden="true"></div>
   <canvas id="sky-canvas" aria-hidden="true"></canvas>
-  <div class="moon" aria-hidden="true"></div>
+  <button id="secretMoon" class="moon" type="button" aria-label="Glowing moon"></button>
   <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Secret 3 AM Zoomies Overlay (triggered by tapping the moon 3 times) -->
+  <div id="zoomies-layer" class="zoomies-layer" hidden aria-live="polite">
+    <div id="zoomies-toast" class="zoomies-toast">⚡ 3:00 AM ZOOMIES ACTIVATED!! ⚡</div>
+    <div id="zoomies-runner" class="zoomies-runner">
+      <svg id="zoomie-luna" class="luna-svg zoomie-luna-svg" viewBox="0 0 240 270" aria-hidden="true"></svg>
+    </div>
+  </div>
 
   <!-- Floating Global Cute BGM Toggle (top-left) -->
   <button id="globalBgmBtn" class="bgm-pill" type="button" data-bgm-toggle aria-pressed="false" aria-label="Toggle cute background music">
@@ -67,9 +99,9 @@
     <!-- ==================== VIEW 1: LUNA'S CLUB (HOME) ==================== -->
     <section id="view-club" class="view active" data-route="club" aria-label="Welcome to Luna's Club">
       <header class="hero-head anim-stagger">
-        <span class="pill-badge">✨ 10-Month Birthday Edition</span>
+        <span class="pill-badge">✨ 1st Birthday • 12 Months Edition</span>
         <h1>Welcome to Luna's Club 🌙</h1>
-        <p class="sub">Happy <b>10 months</b>, little moon!</p>
+        <p class="sub">Happy <b>12 months</b> (1 whole year!), little moon!</p>
       </header>
 
       <div class="luna-stage anim-stagger">
@@ -207,20 +239,20 @@
     <section id="view-stars" class="view" data-route="stars" aria-label="Luna's Star Map">
       <header class="view-head anim-stagger">
         <h2>Luna's Star Map ✨</h2>
-        <p class="hint">Tap all 10 stars to light up her 10-month constellation</p>
+        <p class="hint">Tap all 12 stars to light up her 12-month constellation</p>
       </header>
 
       <div id="const" class="anim-stagger">
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
       </div>
 
-      <p id="prog" class="meta-stat anim-stagger">Stars found: 0 / 10</p>
+      <p id="prog" class="meta-stat anim-stagger">Stars found: 0 / 12</p>
 
       <article id="card" class="memory-card" aria-live="polite">
         <div id="card-body"></div>
         <div class="card-nav">
           <button id="starPrev" class="chip small" type="button">← Prev</button>
-          <span id="starIndex" class="meta-stat">1 / 10</span>
+          <span id="starIndex" class="meta-stat">1 / 12</span>
           <button id="starNext" class="chip small" type="button">Next →</button>
         </div>
       </article>
@@ -235,7 +267,7 @@
         <div id="curtainR" class="curtain curtain-r" aria-hidden="true"></div>
 
         <div id="introContent" class="intro-content">
-          <span class="pill-badge intro-badge">🎂 10-Month Birthday Surprise</span>
+          <span class="pill-badge intro-badge">🎂 12-Month • 1st Birthday Surprise</span>
           <div class="intro-peek-stage">
             <svg id="intro-luna" class="luna-svg intro-luna-svg" viewBox="0 0 240 270" aria-hidden="true"></svg>
             <div id="introGift" class="intro-gift" aria-hidden="true">
@@ -244,7 +276,7 @@
                 <span class="gift-bow-r"></span>
               </div>
               <div class="gift-box">
-                <span class="gift-tag">10</span>
+                <span class="gift-tag">12</span>
               </div>
             </div>
           </div>
@@ -285,7 +317,7 @@
         <!-- Top Party Header Bar -->
         <div class="cake-hud-bar">
           <div class="cake-hud-left">
-            <span id="cakeBadge" class="rating-pill">🕯️ 10 / 10 Candles Lit</span>
+            <span id="cakeBadge" class="rating-pill">🕯️ 12 / 12 Candles Lit</span>
           </div>
           <div class="flavor-row" role="group" aria-label="Choose cake flavor">
             <button class="flv-btn active" data-flavor="strawberry" type="button">🍓 Strawberry</button>
@@ -306,7 +338,7 @@
           </div>
 
           <div id="cake" class="cake-wrap" data-eaten="0">
-            <div id="cn" aria-label="10 birthday candles — tap, swipe, or blow to extinguish"></div>
+            <div id="cn" aria-label="12 birthday candles — tap, swipe, or blow to extinguish"></div>
             <div class="tier t1">
               <div class="icing-drips"></div>
               <div class="tier-gloss" aria-hidden="true"></div>
@@ -316,7 +348,7 @@
               <div class="icing-drips"></div>
               <div class="tier-gloss" aria-hidden="true"></div>
               <div class="sprinkles" aria-hidden="true"></div>
-              <span class="cake-medal" aria-hidden="true">10</span>
+              <span class="cake-medal" aria-hidden="true">12</span>
             </div>
             <div class="plate"></div>
             <div class="cake-crumbs" aria-hidden="true">✨ 🍰 ✨</div>
@@ -354,7 +386,7 @@
       <img id="snapPreview" alt="Luna birthday dress-up portrait">
       <p class="hint">Save to your phone or share with friends!</p>
       <div class="row">
-        <a id="btnDownloadSnap" class="primary-btn link-btn" download="luna-10-months-look.png">⬇ Download Portrait</a>
+        <a id="btnDownloadSnap" class="primary-btn link-btn" download="luna-12-months-look.png">⬇ Download Portrait</a>
       </div>
     </div>
   </div>
