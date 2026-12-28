@@ -21,14 +21,14 @@
     { i: 'photos/mouse.jpg',  t: 'The Great Mouse Heist: she has the evidence 🖱️' },
     { i: 'photos/stare.jpg',  t: 'Staring straight into your soul ✨' },
     { i: 'photos/hearts.jpg', t: 'Hearts everywhere, because she is so loved 💗' },
-    { e: '☀️',                t: 'Wish 7: may every sunbeam find the perfect nap spot' },
+    { i: 'photos/pot-peek.webp', t: 'The tiniest pot guardian in the kingdom 🏺👀 — may every sunbeam find the perfect nap spot ☀️' },
     { i: 'photos/owner.jpg',  t: 'Best Owner Award 🏆 Official snack dispenser, head scratcher and pillow. Luna says: 10/10, would nap on again!' },
     { e: '🐟',                t: 'Wish 9: may the treat bowl never be empty' },
     { e: '🧶',                t: 'Wish 10: endless yarn balls, cardboard boxes, and 3 AM zoomies' },
     { e: '👑',                t: 'Wish 11: one whole year of ruling the house like the queen she is' },
     {
       e: '🌙',
-      t: 'Happy 12 months (1 whole year!), Luna! You are the best little moon. (Add your own note here!)',
+      t: 'You turned a year of ordinary little moments into a whole universe of joy. May every sunbeam find you, every bowl be full, and every nap be perfect. Happy first birthday, little moon.',
       sig: '— Karanvir Ghai'
     }
   ];
@@ -68,6 +68,33 @@
     activeCat: 'outfit',
     cakePartyEntered: false
   };
+
+  // Microphone capture is a short-lived resource. Keep one session at a time
+  // and stop it when the user leaves the cake view or resets the cake.
+  let micSession = null;
+  let micRequestToken = 0;
+  let micRequestPending = false;
+
+  function stopMicCapture() {
+    micRequestToken++;
+    micRequestPending = false;
+    const session = micSession;
+    micSession = null;
+
+    if (session) {
+      if (session.timeoutId) clearTimeout(session.timeoutId);
+      if (session.rafId) cancelAnimationFrame(session.rafId);
+      if (session.stream) session.stream.getTracks().forEach(track => track.stop());
+      if (session.audioContext && session.audioContext.state !== 'closed') {
+        session.audioContext.close().catch(() => {});
+      }
+    }
+
+    const meterWrap = $('#mic-meter-wrap');
+    const meterBar = $('#mic-meter');
+    if (meterWrap) meterWrap.hidden = true;
+    if (meterBar) meterBar.style.width = '0%';
+  }
 
   const sounds = {};
   function playRealClip(name) {
@@ -258,13 +285,20 @@
     if (!VALID_ROUTES.includes(route)) route = 'club';
     const prevRoute = state.route;
     state.route = route;
+    document.body.classList.toggle('cake-route', route === 'cake');
 
     if (route !== 'games') {
-      stopCatchGame();
-      stopLaserGame();
+      // Arcade games do not have a pause overlay. Reset them to a playable
+      // start screen when leaving the route so re-entry never shows a frozen run.
+      stopCatchGame(true);
+      stopLaserGame(true);
       exitGamesFullscreen();
     }
     if (route !== 'cake') {
+      stopMicCapture();
+      cancelCandleBlowSequence();
+      swipingCandles = false;
+      cancelCakeIntroTransition();
       if (A.isSinging()) {
         A.stopHappyBirthday();
         $('#bSing').textContent = '🎵 Sing Happy Birthday';
@@ -484,7 +518,12 @@
 
   function exitGamesFullscreen() {
     document.body.classList.remove('is-fs');
-    if (state.route === 'games') exitNativeFullscreen();
+    // navigate() updates state.route before calling this helper, so checking
+    // the route here can miss a games fullscreen session when leaving Arcade.
+    // Exit only when the games shell itself owns fullscreen; do not disturb
+    // the separate birthday-cake fullscreen experience.
+    const fsElement = document.fullscreenElement || document.webkitFullscreenElement;
+    if (fsElement === gamesShell) exitNativeFullscreen();
     updateGamesFsBtn();
   }
 
@@ -507,8 +546,9 @@
 
   function selectGameTab(target) {
     state.activeGame = target;
-    stopCatchGame();
-    stopLaserGame();
+    // Switching tabs should leave the previous timed game in a clean state.
+    stopCatchGame(true);
+    stopLaserGame(true);
     $$('.gtab').forEach(b => {
       const on = b.dataset.game === target;
       b.classList.toggle('active', on);
@@ -753,14 +793,36 @@
     catchState.items.splice(i, 1);
   }
 
-  function stopCatchGame() {
+  function stopCatchGame(resetView = false) {
     catchState.run = false;
     if (catchState.raf) cancelAnimationFrame(catchState.raf);
+    catchState.raf = 0;
+
+    if (resetView) {
+      while (catchState.items.length) rmCatchItem(0);
+      if (catchState.L) {
+        if (Rig && Rig.unmount) Rig.unmount(catchState.L);
+        catchState.L.remove();
+        catchState.L = null;
+      }
+      catchState.sc = 0;
+      catchState.lives = 9;
+      $('#sc').textContent = 'Score: 0';
+      $('#lv').textContent = 'Lives: 9';
+      catchOver.innerHTML =
+        '<strong class="ov-title">Treat Catch 🐟</strong>' +
+        '<span class="ov-sub">Luna plays in her current Dress-Up outfit.</span>' +
+        '<button class="primary-btn" id="btnStartCatch">Play</button>';
+      catchOver.style.display = 'flex';
+    }
   }
 
   function buildGameLuna() {
     const old = $('#gl');
-    if (old) old.remove();
+    if (old) {
+      if (Rig && Rig.unmount) Rig.unmount(old);
+      old.remove();
+    }
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('viewBox', '0 0 240 270');
     svg.setAttribute('aria-hidden', 'true');
@@ -773,7 +835,7 @@
   }
 
   function startCatchGame() {
-    stopCatchGame();
+    stopCatchGame(true);
     catchState.W = catchArena.clientWidth;
     catchState.H = catchArena.clientHeight;
     catchState.sc = 0;
@@ -963,16 +1025,29 @@
     }, { ease: 'outCubic' });
   }
 
-  function stopLaserGame() {
+  function stopLaserGame(resetView = false) {
     laserState.run = false;
     clearInterval(laserState.tickId);
     clearInterval(laserState.jumpId);
     if (laserState.cancelMove) laserState.cancelMove();
+    laserState.cancelMove = null;
     laserDot.classList.remove('active');
+
+    if (resetView) {
+      laserState.sc = 0;
+      laserState.time = 20;
+      $('#lsc').textContent = 'Caught: 0';
+      $('#ltm').textContent = 'Time: 20s';
+      laserOver.innerHTML =
+        '<strong class="ov-title">Laser Chase 🔴</strong>' +
+        '<span class="ov-sub">Catch the moving laser dot before time runs out!</span>' +
+        '<button class="primary-btn" id="btnStartLaser">Chase</button>';
+      laserOver.style.display = 'flex';
+    }
   }
 
   function startLaserGame() {
-    stopLaserGame();
+    stopLaserGame(false);
     laserState.run = true;
     laserState.sc = 0;
     laserState.time = 20;
@@ -1081,12 +1156,26 @@
     const m = STAR_MEMORIES[activeStarIdx];
     A.sfx.equip();
     card.classList.add('show');
+    const memoryNumber = String(activeStarIdx + 1).padStart(2, '0');
+    const photoMarkup = m.i
+      ? '<div class="memory-photo-wrap"><img class="memory-photo" src="' + m.i + '" alt="' + m.t.replace(/"/g, '') + '" loading="lazy"><span class="photo-stamp">LUNA • YEAR ONE</span></div>'
+      : '<div class="memory-illustration"><span class="big">' + m.e + '</span><span class="illustration-caption">A little wish for Luna</span></div>';
     cardBody.innerHTML =
-      (m.i
-        ? '<img src="' + m.i + '" alt="' + m.t.replace(/"/g, '') + '" loading="lazy">'
-        : '<div class="big">' + m.e + '</div>') +
-      '<p>' + m.t + '</p>' +
-      (m.sig ? '<p class="star-sig">' + m.sig + '</p>' : '');
+      '<div class="memory-card-kicker"><span>CHAPTER ' + memoryNumber + '</span><span>✦ A LUNA MEMORY</span></div>' +
+      photoMarkup +
+      '<div class="memory-copy"><p>' + m.t + '</p>' +
+      (m.sig ? '<p class="star-sig">' + m.sig + '</p>' : '') + '</div>';
+    const memoryPhoto = $('.memory-photo', cardBody);
+    if (memoryPhoto) {
+      memoryPhoto.addEventListener('load', () => memoryPhoto.classList.add('loaded'), { once: true });
+      memoryPhoto.addEventListener('error', () => {
+        const wrap = memoryPhoto.closest('.memory-photo-wrap');
+        if (wrap) {
+          wrap.classList.add('photo-missing');
+          wrap.innerHTML = '<div class="memory-photo-fallback"><span>🐾</span><strong>This little memory is tucked away.</strong><small>Check that the photos folder was uploaded beside index.html.</small></div>';
+        }
+      }, { once: true });
+    }
     $('#starIndex').textContent = (activeStarIdx + 1) + ' / ' + STAR_MEMORIES.length;
     starButtons.forEach((b, j) => b.classList.toggle('current', j === activeStarIdx));
 
@@ -1101,7 +1190,12 @@
       starButtons[activeStarIdx].classList.add('lit');
       updateStarProgress(Object.keys(state.seenStars).length === 12);
     }
-    card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    // On compact screens the album already sits directly below the map.
+    // Avoid auto-scrolling the page there: it hides the map heading and makes
+    // the constellation feel like it disappeared after the first tap.
+    if (!window.matchMedia('(max-width: 820px)').matches) {
+      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
   }
 
   $('#starPrev').addEventListener('click', () => openStar(activeStarIdx - 1));
@@ -1135,8 +1229,49 @@
   let slicesEaten = 0;
   const MAX_SLICES = 6;
   let swipingCandles = false;
+  let candleBlowTimers = [];
+  let candleBlowSequenceToken = 0;
+  let cakeIntroToken = 0;
+  let cakeIntroTweenCancels = [];
+  let cakeStageTweenCancels = [];
+  let cakeEntranceTimer = 0;
+
+  function cancelTweenGroup(group) {
+    group.forEach(cancel => { try { cancel(); } catch {} });
+    group.length = 0;
+  }
+
+  function cancelCakeStageEntrance() {
+    cancelTweenGroup(cakeStageTweenCancels);
+    if (cakeEntranceTimer) clearTimeout(cakeEntranceTimer);
+    cakeEntranceTimer = 0;
+    const bunting = $('.bunting', cakeStage);
+    if (bunting) { bunting.style.opacity = ''; bunting.style.transform = ''; }
+    cakeWrap.style.opacity = '';
+    cakeWrap.style.transform = '';
+  }
+
+  function cancelCandleBlowSequence() {
+    candleBlowSequenceToken++;
+    candleBlowTimers.forEach(id => clearTimeout(id));
+    candleBlowTimers = [];
+  }
+
+  function cancelCakeIntroTransition() {
+    cakeIntroToken++;
+    cancelTweenGroup(cakeIntroTweenCancels);
+    cancelCakeStageEntrance();
+    cakeIntro.dataset.opening = '0';
+    curtainL.style.transform = 'translateX(0%)';
+    curtainR.style.transform = 'translateX(0%)';
+    introContent.style.opacity = '';
+    introContent.style.transform = '';
+    giftLid.style.transform = '';
+    giftLid.style.opacity = '1';
+  }
 
   function prepareCakePartyView() {
+    cancelCakeIntroTransition();
     const isAlreadyFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
     if (state.cakePartyEntered && isAlreadyFs) {
       cakeIntro.hidden = true;
@@ -1145,31 +1280,32 @@
     }
 
     cakeIntro.hidden = false;
-    curtainL.style.transform = 'translateX(0%)';
-    curtainR.style.transform = 'translateX(0%)';
-    giftLid.style.transform = '';
-    giftLid.style.opacity = '1';
-    Tw.tween(460, (e) => {
+    // An earlier entrance may have been interrupted by navigation. Re-arm it.
+    cakeIntro.dataset.opening = '0';
+    cakeIntroTweenCancels.push(Tw.tween(460, (e) => {
       introContent.style.opacity = Math.min(1, e * 1.2).toFixed(2);
       introContent.style.transform = 'translateY(' + ((1 - e) * 24).toFixed(1) + 'px) scale(' + (0.92 + e * 0.08).toFixed(3) + ')';
-    }, { ease: 'outBack', onComplete: () => { introContent.style.opacity = ''; introContent.style.transform = ''; } });
+    }, { ease: 'outBack', onComplete: () => { introContent.style.opacity = ''; introContent.style.transform = ''; } }));
   }
 
   function choreographCakeStageIn() {
+    cancelCakeStageEntrance();
     const bunting = $('.bunting', cakeStage);
-    Tw.tween(560, (e) => {
+    cakeStageTweenCancels.push(Tw.tween(560, (e) => {
       bunting.style.opacity = Math.min(1, e * 1.2).toFixed(2);
       bunting.style.transform = 'translateY(' + ((1 - e) * -40).toFixed(1) + 'px)';
-    }, { ease: 'outBack', onComplete: () => { bunting.style.opacity = ''; bunting.style.transform = ''; } });
+    }, { ease: 'outBack', onComplete: () => { bunting.style.opacity = ''; bunting.style.transform = ''; } }));
 
-    Tw.tween(620, (e) => {
+    cakeStageTweenCancels.push(Tw.tween(620, (e) => {
       cakeWrap.style.opacity = Math.min(1, e * 1.2).toFixed(2);
       cakeWrap.style.transform = 'translateY(' + ((1 - e) * 44).toFixed(1) + 'px) scale(' + (0.84 + e * 0.16).toFixed(3) + ')';
-    }, { delay: 90, ease: 'outBack', onComplete: () => { cakeWrap.style.opacity = ''; cakeWrap.style.transform = ''; } });
+    }, { delay: 90, ease: 'outBack', onComplete: () => { cakeWrap.style.opacity = ''; cakeWrap.style.transform = ''; } }));
   }
 
   function enterCakeParty(e) {
     if (cakeIntro.dataset.opening === '1') return;
+    cancelCakeIntroTransition();
+    const animationToken = cakeIntroToken;
     cakeIntro.dataset.opening = '1';
     state.cakePartyEntered = true;
     cakeTriggeredFs = true;
@@ -1187,30 +1323,36 @@
     }
 
     // 3. Pop gift lid -> fade intro card -> part starry velvet curtains wide!
-    Tw.tween(320, (p) => {
+    cakeIntroTweenCancels.push(Tw.tween(320, (p) => {
       giftLid.style.transform = 'translateY(' + (-65 * p).toFixed(1) + 'px) rotate(' + (-24 * p).toFixed(1) + 'deg)';
       giftLid.style.opacity = (1 - p).toFixed(2);
-    }, { ease: 'outCubic' });
+    }, { ease: 'outCubic' }));
 
-    Tw.tween(260, (p) => {
+    cakeIntroTweenCancels.push(Tw.tween(260, (p) => {
       introContent.style.opacity = (1 - p).toFixed(2);
       introContent.style.transform = 'scale(' + (1 + p * 0.08).toFixed(3) + ')';
-    }, { delay: 160, ease: 'inQuad' });
+    }, { delay: 160, ease: 'inQuad' }));
 
-    Tw.tween(880, (p) => {
+    cakeIntroTweenCancels.push(Tw.tween(880, (p) => {
       curtainL.style.transform = 'translateX(' + (-108 * p).toFixed(1) + '%)';
       curtainR.style.transform = 'translateX(' + (108 * p).toFixed(1) + '%)';
     }, {
       delay: 220,
       ease: 'inOutQuart',
       onComplete: () => {
+        if (animationToken !== cakeIntroToken || state.route !== 'cake') return;
         cakeIntro.hidden = true;
         cakeIntro.dataset.opening = '0';
         performCuteAct(cakeLuna, 'biscuits');
       }
-    });
+    }));
 
-    setTimeout(choreographCakeStageIn, 420);
+    cakeEntranceTimer = setTimeout(() => {
+      if (animationToken === cakeIntroToken && state.route === 'cake' && cakeIntro.dataset.opening === '1') {
+        cakeEntranceTimer = 0;
+        choreographCakeStageIn();
+      }
+    }, 420);
   }
 
   btnEnterParty.addEventListener('click', enterCakeParty);
@@ -1290,6 +1432,9 @@
   }
 
   function buildCake() {
+    stopMicCapture();
+    cancelCandleBlowSequence();
+    swipingCandles = false;
     cn.innerHTML = '';
     litCount = 12;
     slicesEaten = 0;
@@ -1308,7 +1453,11 @@
       b.type = 'button';
       b.setAttribute('aria-label', 'Candle ' + (i + 1));
       b.innerHTML = '<i class="fl"></i><i class="smoke"></i>';
-      b.addEventListener('click', () => snuffCandle(b));
+      b.addEventListener('click', (e) => {
+        // The last candle's click must not bubble to #cake and feed a slice.
+        e.stopPropagation();
+        snuffCandle(b);
+      });
       cn.appendChild(b);
     }
     updateCandleGlow();
@@ -1328,6 +1477,8 @@
     if (cd) snuffCandle(cd);
   }, { passive: true });
   window.addEventListener('pointerup', () => { swipingCandles = false; });
+  window.addEventListener('pointercancel', () => { swipingCandles = false; });
+  window.addEventListener('blur', () => { swipingCandles = false; });
 
   function snuffCandle(b) {
     if (b.classList.contains('off')) return;
@@ -1355,7 +1506,17 @@
   }
 
   function blowAllCandles() {
-    $$('.cd:not(.off)', cn).forEach((b, i) => setTimeout(() => snuffCandle(b), i * 85));
+    cancelCandleBlowSequence();
+    const sequenceToken = candleBlowSequenceToken;
+    const candles = $$('.cd:not(.off)', cn);
+    candles.forEach((b, i) => {
+      const timerId = setTimeout(() => {
+        if (sequenceToken !== candleBlowSequenceToken || state.route !== 'cake') return;
+        snuffCandle(b);
+        if (i === candles.length - 1) candleBlowTimers = [];
+      }, i * 85);
+      candleBlowTimers.push(timerId);
+    });
   }
 
   function feedLunaSlice() {
@@ -1463,57 +1624,92 @@
   });
 
   bBlow.addEventListener('click', () => {
+    if (micSession || micRequestPending) {
+      stopMicCapture();
+      cm.textContent = 'Microphone listening stopped. You can still swipe or tap the candles! 🕯️';
+      return;
+    }
+
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       cm.textContent = 'No mic detected — swipe or tap the candles to blow them out!';
       return;
     }
+
+    const requestToken = ++micRequestToken;
+    micRequestPending = true;
+    cm.textContent = 'Allow microphone access, then blow gently toward your microphone. 🌬️';
+
     navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
+      // The user may have navigated away or cancelled while the permission
+      // prompt was open. Never leave a late-arriving stream running.
+      if (requestToken !== micRequestToken || state.route !== 'cake') {
+        stream.getTracks().forEach(track => track.stop());
+        return;
+      }
+      micRequestPending = false;
+
       const AC = window.AudioContext || window.webkitAudioContext;
-      const ac = new AC();
-      const an = ac.createAnalyser();
-      an.fftSize = 512;
-      ac.createMediaStreamSource(stream).connect(an);
-      const buf = new Uint8Array(an.fftSize);
-      let done = false;
-
-      meterWrap.hidden = false;
-      cm.textContent = 'Take a deep breath and blow into the mic! 🌬️';
-
-      function finishMic() {
-        if (done) return;
-        done = true;
-        meterWrap.hidden = true;
-        meterBar.style.width = '0%';
-        stream.getTracks().forEach(t => t.stop());
-        ac.close().catch(() => {});
+      if (!AC) {
+        stream.getTracks().forEach(track => track.stop());
+        cm.textContent = 'Microphone audio is unsupported here — swipe or tap the candles instead!';
+        return;
       }
 
-      setTimeout(() => {
-        if (!done) {
-          finishMic();
-          cm.textContent = 'Mic timed out — swipe or tap the candles instead!';
-        }
-      }, 15000);
+      let ac;
+      try {
+        ac = new AC();
+        const an = ac.createAnalyser();
+        an.fftSize = 512;
+        ac.createMediaStreamSource(stream).connect(an);
+        const buf = new Uint8Array(an.fftSize);
+        const session = { stream, audioContext: ac, analyser: an, buffer: buf, rafId: 0, timeoutId: 0 };
+        micSession = session;
+        meterWrap.hidden = false;
+        cm.textContent = 'Take a deep breath and blow into the mic! 🌬️';
 
-      (function listenTick() {
-        if (done) return;
-        an.getByteTimeDomainData(buf);
-        let sum = 0;
-        for (let i = 0; i < buf.length; i++) {
-          const v = (buf[i] - 128) / 128;
-          sum += v * v;
+        function finishMic() {
+          if (micSession !== session) return;
+          micSession = null;
+          if (session.timeoutId) clearTimeout(session.timeoutId);
+          if (session.rafId) cancelAnimationFrame(session.rafId);
+          meterWrap.hidden = true;
+          meterBar.style.width = '0%';
+          session.stream.getTracks().forEach(track => track.stop());
+          if (session.audioContext.state !== 'closed') session.audioContext.close().catch(() => {});
         }
-        const rms = Math.sqrt(sum / buf.length);
-        meterBar.style.width = Math.min(100, rms * 450).toFixed(0) + '%';
-        if (rms > 0.19) {
+
+        session.timeoutId = setTimeout(() => {
+          if (micSession !== session) return;
           finishMic();
-          blowAllCandles();
-          return;
-        }
-        requestAnimationFrame(listenTick);
-      })();
+          if (state.route === 'cake') cm.textContent = 'Mic timed out — swipe or tap the candles instead!';
+        }, 15000);
+
+        (function listenTick() {
+          if (micSession !== session) return;
+          session.analyser.getByteTimeDomainData(session.buffer);
+          let sum = 0;
+          for (let i = 0; i < session.buffer.length; i++) {
+            const v = (session.buffer[i] - 128) / 128;
+            sum += v * v;
+          }
+          const rms = Math.sqrt(sum / session.buffer.length);
+          meterBar.style.width = Math.min(100, rms * 450).toFixed(0) + '%';
+          if (rms > 0.19) {
+            finishMic();
+            blowAllCandles();
+            return;
+          }
+          session.rafId = requestAnimationFrame(listenTick);
+        })();
+      } catch (err) {
+        stream.getTracks().forEach(track => track.stop());
+        if (ac && ac.state !== 'closed') ac.close().catch(() => {});
+        cm.textContent = 'Microphone could not start — swipe or tap the candles instead!';
+      }
     }).catch(() => {
-      cm.textContent = 'Mic permission is off — no worries, swipe or tap the candles!';
+      if (requestToken !== micRequestToken) return;
+      micRequestPending = false;
+      if (state.route === 'cake') cm.textContent = 'Mic permission is off — no worries, swipe or tap the candles!';
     });
   });
 

@@ -702,7 +702,12 @@
       const dt = Math.min(0.05, (now - prev) / 1000 || 0.016);
       prev = now;
       rigs.forEach(rig => {
-        if (!rig.svg.isConnected) return;
+        if (!rig.svg.isConnected) {
+          // Detached SVGs should never remain strongly referenced by the rig map.
+          clearTimeline(rig);
+          rigs.delete(rig.svg);
+          return;
+        }
         // Skip hidden parent views via getBoundingClientRect width check (works properly on SVGElement!)
         const r = rig.svg.getBoundingClientRect();
         if (r.width === 0) return;
@@ -713,8 +718,22 @@
     requestAnimationFrame(tick);
   }
 
+  function unmount(svg) {
+    if (!svg) return false;
+    const rig = rigs.get(svg);
+    if (!rig) return false;
+    clearTimeline(rig);
+    rig.busy = false;
+    rig.sleeping = false;
+    rigs.delete(svg);
+    svg.classList.remove('sleeping');
+    return true;
+  }
+
   function mount(svg) {
     if (!svg) return null;
+    // Re-mounting an existing SVG must not leave its previous timers/rig alive.
+    unmount(svg);
     const uid = ++uidCounter;
     svg.innerHTML = buildSkeletonSVG(uid);
     const rig = {
@@ -1203,6 +1222,7 @@
   global.LunaRig = {
     CAT_ACTS_CATALOG,
     mount,
+    unmount,
     lookAt,
     setSleep,
     playAct,

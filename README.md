@@ -1,10 +1,33 @@
-# Luna's Club 🌙 — 1st Birthday (12 Months) Edition
+# Luna's Club 🌙 — 1st Birthday Edition
 
-100% self-contained static SPA for GitHub Pages (`https://cournel046.github.io/Luna-s-Club/`) with zero external CDNs.
+A handcrafted, static birthday gift for Luna. The welcome and birthday finale use quieter, more personal language and softer editorial typography, while preserving the original Luna SVG rig, wardrobe, games, sound engine, and interactions.
 
-## Features
-- **Living 60fps Cat Rig (`luna-rig.js`):** Second-order spring physics, analytical 2-bone IK limbs, clipped eyelids, continuous Cubic Bezier tail, and 8 interactive cat behaviors.
-- **62-Item Dress-Up Studio + 3 Arcade Games:** Outfits sync across every Luna instance, including Polaroid portrait PNG export.
-- **12-Star Constellation Map & 12-Candle Fullscreen Cake Party:** Real photos, custom wishes, signed Star 12 birthday note, singing music box, mic candle blow, and slice feeding.
-- **WhatsApp / Instagram Rich Preview & PWA Polish:** Custom 1200×630 `og-preview.jpg` Open Graph card, custom `favicon.svg` + PNG app icons, and `manifest.json` for Home-Screen standalone install.
-- **Secret "3 AM Zoomies" Easter Egg:** Tap the glowing top-right moon 3 times to unleash a neon disco sky, shooting star shower, and Luna tearing across the screen at full speed.
+## Publish to GitHub Pages
+
+1. Extract this ZIP.
+2. Upload **the contents** of this folder to the root of the `Luna-s-Club` repository (not the containing folder).
+3. Confirm `photos/` is beside `index.html` and contains `peek.jpg`, `pot-peek.webp`, `kitten.jpg`, `bw.jpg`, `mouse.jpg`, `stare.jpg`, `hearts.jpg`, and `owner.jpg`.
+4. Commit the files to the branch configured for GitHub Pages (`main`, if that is your current setting).
+5. Wait for the Pages deployment to finish, then test `https://cournel046.github.io/Luna-s-Club/photos/peek.jpg`.
+
+## Kept intact
+
+- `luna-rig.js` — original spring/IK SVG animation rig (unmodified).
+- `wardrobe.js` — 62-item dress-up catalogue.
+- `bgm.js` and `fx.js` — audio and effects engines.
+- Existing route IDs, buttons, game IDs, cake controls, and event hooks.
+
+## Notes
+
+- No build step, framework, or external CDN is required.
+- Serve locally with `python -m http.server 8000` from this folder.
+- Microphone candle blowing requires a secure context (HTTPS or localhost) and permission. Swipe/tap remains available as a fallback.
+- The Star Map photo card has an in-page fallback if a photo URL cannot be loaded.
+
+## Maintenance release — 27 December 2026
+- Refined the 12-candle row inset so the outer candles sit within the top tier.
+- Made the automatic candle-blow sequence cancellable on relight and route changes.
+- Added explicit lifecycle cleanup for dynamically created Treat Catch cat rigs.
+- Prevented background music from restarting after the user explicitly turns it off during the birthday song.
+- Added pointer-cancel/blur cleanup for candle swipe gestures.
+- See `QA-REPORT.md` for the changes and validation limits.

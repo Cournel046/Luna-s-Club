@@ -106,6 +106,8 @@
 
   function stopBGM() {
     playing = false;
+    // An explicit user opt-out must win over a pending post-song resume.
+    resumeBgmAfterSong = false;
     if (timer) { clearInterval(timer); timer = null; }
     syncButtons();
   }
@@ -195,6 +197,7 @@
     const endId = setTimeout(() => {
       singing = false;
       songTimeouts = [];
+      resumeBgmAfterSong = false;
       if (onDone) onDone(false);
     }, offsetMs + 220);
     songTimeouts.push(endId);
