@@ -15,14 +15,14 @@
   // EASY-TO-EDIT CONFIG: Star Captions & Future Real Meow/Purr Recordings
   // =========================================================================
   const STAR_MEMORIES = [
-    { i: 'photos/peek.jpg',   t: 'Spotted: one very suspicious cat 👀' },
-    { i: 'photos/kitten.jpg', t: 'Tiny paws, huge plans 🐾' },
-    { i: 'photos/bw.jpg',     t: 'Her artistic black-and-white era 🎬' },
-    { i: 'photos/mouse.jpg',  t: 'The Great Mouse Heist: she has the evidence 🖱️' },
-    { i: 'photos/stare.jpg',  t: 'Staring straight into your soul ✨' },
-    { i: 'photos/hearts.jpg', t: 'Hearts everywhere, because she is so loved 💗' },
-    { i: 'photos/pot-peek.webp', t: 'The tiniest pot guardian in the kingdom 🏺👀 — may every sunbeam find the perfect nap spot ☀️' },
-    { i: 'photos/owner.jpg',  t: 'Best Owner Award 🏆 Official snack dispenser, head scratcher and pillow. Luna says: 10/10, would nap on again!' },
+    { i: 'peek.jpg',   t: 'Spotted: one very suspicious cat 👀' },
+    { i: 'kitten.jpg', t: 'Tiny paws, huge plans 🐾' },
+    { i: 'bw.jpg',     t: 'Her artistic black-and-white era 🎬' },
+    { i: 'mouse.jpg',  t: 'The Great Mouse Heist: she has the evidence 🖱️' },
+    { i: 'stare.jpg',  t: 'Staring straight into your soul ✨' },
+    { i: 'hearts.jpg', t: 'Hearts everywhere, because she is so loved 💗' },
+    { i: 'pot-peek.webp', t: 'The tiniest pot guardian in the kingdom 🏺👀 — may every sunbeam find the perfect nap spot ☀️' },
+    { i: 'owner.jpg',  t: 'Best Owner Award 🏆 Official snack dispenser, head scratcher and pillow. Luna says: 10/10, would nap on again!' },
     { e: '🐟',                t: 'Wish 9: may the treat bowl never be empty' },
     { e: '🧶',                t: 'Wish 10: endless yarn balls, cardboard boxes, and 3 AM zoomies' },
     { e: '👑',                t: 'Wish 11: one whole year of ruling the house like the queen she is' },
